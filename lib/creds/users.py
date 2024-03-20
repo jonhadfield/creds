@@ -7,7 +7,12 @@ import json
 import os
 import shlex
 import sys
-from collections import MutableSequence
+
+if sys.version_info[:2] >= (3, 8):
+    from collections.abc import MutableSequence
+else:
+    from collections import MutableSequence
+
 from creds.constants import (SUPPORTED_PLATFORMS, UID_MAX, UID_MIN,
                              LINUX_CMD_USERADD, LINUX_CMD_USERDEL, LINUX_CMD_USERMOD,
                              FREEBSD_CMD_PW)
