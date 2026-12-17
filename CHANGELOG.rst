@@ -15,6 +15,9 @@ This lists the changes made with each release.
 * Raise exceptions instead of calling ``sys.exit`` for unsupported platforms, missing commands, and missing PyYAML.
 * Fix plan tests for modern moto and PyYAML APIs.
 * Fix ``MutableSequence`` import compatibility across Python versions.
+* Include ``LICENSE`` in sdists; publish via twine instead of setuptools upload.
+* Document FreeBSD/OpenBSD support in Sphinx intro.
+* Pin newest Python 2.7-compatible ``rsa`` for CI test deps.
 
 
 `1.0.15`_ (2017-05-15)

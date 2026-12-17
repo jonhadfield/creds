@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Python 2.7 CI pins in test-requirements-py27.txt cannot take these;
+      # patched releases require Python 3+.
+      - dependency-name: rsa
+        versions:
+          - ">=4.6"
+      - dependency-name: certifi
+        versions:
+          - ">=2022.0.0"
