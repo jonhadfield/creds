@@ -9,7 +9,10 @@ import shlex
 import pytest
 import yaml
 from boto3 import Session
-from moto import mock_s3
+try:
+    from moto import mock_s3
+except ImportError:  # moto >= 5
+    from moto import mock_aws as mock_s3
 
 from creds.constants import (LINUX_CMD_USERADD, LINUX_CMD_USERDEL,
                              LINUX_CMD_GROUP_ADD, FREEBSD_CMD_PW)
@@ -43,7 +46,7 @@ def test_execute_plan_to_create_user_with_downloaded_yaml():
     s3_client.put_object(Bucket='test', Key='test.yml', Body=test_user_1)
     response = s3_client.get_object(Bucket='test', Key='test.yml')
     contents = response['Body'].read()
-    yaml_content = yaml.load(contents)
+    yaml_content = yaml.safe_load(contents)
     current_users = Users.from_passwd()
     provided_users = Users.from_dict(yaml_content)
     plan = create_plan(existing_users=current_users, proposed_users=provided_users, manage_home=False,
