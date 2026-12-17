@@ -9,7 +9,9 @@ from setuptools import (setup, find_packages)
 
 
 if sys.argv[-1] == 'publish':
-    os.system('python setup.py sdist upload -r pypi')
+    # Prefer twine; setuptools `upload` is deprecated/removed.
+    os.system('{0} setup.py sdist'.format(sys.executable))
+    os.system('twine upload dist/*')
     sys.exit()
 
 requires = []

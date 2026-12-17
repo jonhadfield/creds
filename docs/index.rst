@@ -2,7 +2,7 @@
 creds
 =====
 
-A python library for managing users on linux.
+A Python library for managing users and credentials on Linux, FreeBSD, and OpenBSD.
 
 Release v\ |version|.
 
