@@ -97,8 +97,9 @@ def execute_plan(plan=None):
                 if '_action' in k:
                     action_count += 1
             command_output = None
+            expected_keys = result.get('current_public_keys_value')
             if task['manage_home'] and task['manage_keys'] and action_count == 1 and 'public_keys_action' in result:
-                write_authorized_keys(task['proposed_user'])
+                write_authorized_keys(task['proposed_user'], expected_keys=expected_keys)
             elif action_count == 1 and 'sudoers_entry_action' in result:
                 write_sudoers_entry(username=task['proposed_user'].name,
                                     sudoers_entry=task['user_comparison']['result']['replacement_sudoers_entry'])
@@ -106,7 +107,7 @@ def execute_plan(plan=None):
                 command = generate_modify_user_command(task=task)
                 command_output = execute_command(command)
                 if task['manage_home'] and task['manage_keys'] and result.get('public_keys_action'):
-                    write_authorized_keys(task['proposed_user'])
+                    write_authorized_keys(task['proposed_user'], expected_keys=expected_keys)
                 if result.get('sudoers_entry_action'):
                     write_sudoers_entry(username=task['proposed_user'].name,
                                         sudoers_entry=task['user_comparison']['result']['replacement_sudoers_entry'])

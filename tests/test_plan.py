@@ -15,20 +15,14 @@ except ImportError:  # moto >= 5
     from moto import mock_aws as mock_s3
 
 from creds.constants import (LINUX_CMD_USERADD, LINUX_CMD_USERDEL,
-                             LINUX_CMD_GROUP_ADD, FREEBSD_CMD_PW)
+                             LINUX_CMD_GROUP_ADD, LINUX_CMD_GROUP_DEL,
+                             FREEBSD_CMD_PW)
 from creds.plan import (create_plan, execute_plan)
 from creds.ssh import PublicKey
 from creds.users import (Users, User)
 from creds.utils import (execute_command, sudo_check, get_platform, remove_sudoers_entry)
 from external.six import text_type
 from .sample_data import PUBLIC_KEYS
-
-# TODO: Detect based on OS
-USERMOD = '/usr/sbin/usermod'
-USERADD = '/usr/sbin/useradd'
-USERDEL = '/usr/sbin/userdel'
-GROUPADD = '/usr/sbin/groupadd'
-GROUPDEL = '/usr/sbin/groupdel'
 
 PLATFORM = get_platform()
 
@@ -383,7 +377,7 @@ def delete_test_user_and_group():
         del_user_command = shlex.split(str('{0} {1} userdel -r -n testuserx1234'.format(sudo_check(), FREEBSD_CMD_PW)))
         execute_command(command=del_user_command)
     if PLATFORM in ('Linux', 'OpenBSD'):
-        del_group_command = shlex.split(str('{0} {1} testuserx1234'.format(sudo_check(), GROUPDEL)))
+        del_group_command = shlex.split(str('{0} {1} testuserx1234'.format(sudo_check(), LINUX_CMD_GROUP_DEL)))
         execute_command(command=del_group_command)
         del_user_ssh_dir_command = shlex.split(str('/bin/rm -rf /tmp/.ssh'))
         execute_command(command=del_user_ssh_dir_command)
