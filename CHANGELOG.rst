@@ -10,6 +10,9 @@ This lists the changes made with each release.
 
 * Replace ``distutils.spawn`` with ``shutil.which`` (Python 2.7 fallback retained).
 * Move CI to GitHub Actions; remove Travis, CircleCI, and Shippable.
+* Add Python 2.7 CI via Docker with pinned test dependencies.
+* Guard ``authorized_keys`` updates against concurrent modification since read.
+* Raise exceptions instead of calling ``sys.exit`` for unsupported platforms, missing commands, and missing PyYAML.
 * Fix plan tests for modern moto and PyYAML APIs.
 * Fix ``MutableSequence`` import compatibility across Python versions.
 

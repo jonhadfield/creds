@@ -211,7 +211,7 @@ def test_user_instance_with_missing_gecos():
 
 def test_platform_detection(monkeypatch):
     monkeypatch.setattr("platform.system", lambda: 'Darwin')
-    with pytest.raises(SystemExit):
+    with pytest.raises(OSError):
         Users()
 
 

@@ -92,11 +92,13 @@ class Users(MutableSequence):
         platform = get_platform()
         # Check platform is supported
         if not platform in SUPPORTED_PLATFORMS:
-            sys.exit('Linux, FreeBSD and OpenBSD are currently the only supported platforms for this library.')
+            raise OSError(
+                'Linux, FreeBSD and OpenBSD are currently the only supported platforms for this library.')
         # Check OS commands are available for managing users
         missing_commands = get_missing_commands(platform)
         if missing_commands:
-            sys.exit('Unable to find commands: {0}.\nPlease check PATH.'.format(', '.join(missing_commands)))
+            raise OSError(
+                'Unable to find commands: {0}.\nPlease check PATH.'.format(', '.join(missing_commands)))
 
         self.oktypes = oktypes
         self._user_list = list()
@@ -159,12 +161,10 @@ class Users(MutableSequence):
         try:
             import yaml
         except ImportError:  # pragma: no cover
-            yaml = None
-        if not yaml:
-            import sys
-            sys.exit('PyYAML is not installed, but is required in order to parse YAML files.'
-                     '\nTo install, run:\n$ pip install PyYAML\nor visit'
-                     ' http://pyyaml.org/wiki/PyYAML for instructions.')
+            raise ImportError(
+                'PyYAML is not installed, but is required in order to parse YAML files.'
+                '\nTo install, run:\n$ pip install PyYAML\nor visit'
+                ' http://pyyaml.org/wiki/PyYAML for instructions.')
 
         with io.open(file_path, encoding=text_type('utf-8')) as stream:
             users_yaml = yaml.safe_load(stream)
