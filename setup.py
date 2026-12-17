@@ -46,7 +46,7 @@ setup(
         'Intended Audience :: System Administrators',
         'Natural Language :: English',
         'License :: OSI Approved :: MIT License',
-        'Operating System :: POSIX :: BSD :: Linux',
+        'Operating System :: POSIX :: Linux',
         'Operating System :: POSIX :: BSD :: FreeBSD',
         'Operating System :: POSIX :: BSD :: OpenBSD',
         'Programming Language :: Python',
