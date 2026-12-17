@@ -13,3 +13,8 @@ updates:
       - dependency-name: certifi
         versions:
           - ">=2022.0.0"
+      # Keep pytest-cov<3 on the 2.7 requirements file; majors also
+      # rewrite that upper bound when Dependabot updates both files.
+      - dependency-name: pytest-cov
+        update-types:
+          - version-update:semver-major
