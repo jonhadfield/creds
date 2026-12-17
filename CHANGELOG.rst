@@ -18,6 +18,8 @@ This lists the changes made with each release.
 * Include ``LICENSE`` in sdists; publish via twine instead of setuptools upload.
 * Document FreeBSD/OpenBSD support in Sphinx intro.
 * Pin newest Python 2.7-compatible ``rsa`` for CI test deps.
+* Move Python 2.7 CI pins to ``ci/py27/`` (out of Dependabot root scan).
+* Raise Python 3 test floors for ``boto3``/``botocore``, ``pytest``, and ``moto``; drop unused ``mock`` pin.
 
 
 `1.0.15`_ (2017-05-15)

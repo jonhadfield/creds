@@ -72,7 +72,7 @@ master_doc = 'index'
 
 # General information about the project.
 project = u'creds'
-copyright = u'2016, Jon Hadfield'
+copyright = u'2016-2026, Jon Hadfield'
 author = u'Jon Hadfield <jon@lessknown.co.uk>'
 
 # The version info for the project you're documenting, acts as replacement for
