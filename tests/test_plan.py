@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import (absolute_import, unicode_literals)
-
 import getpass
 import os
 import shlex
@@ -21,7 +17,6 @@ from creds.plan import (create_plan, execute_plan)
 from creds.ssh import PublicKey
 from creds.users import (Users, User)
 from creds.utils import (execute_command, sudo_check, get_platform, remove_sudoers_entry)
-from external.six import text_type
 from .sample_data import PUBLIC_KEYS
 
 PLATFORM = get_platform()
@@ -33,8 +28,8 @@ CURRENT_USER = getpass.getuser()
 def test_execute_plan_to_create_user_with_downloaded_yaml():
     """ Create a new user from downloaded YAML file """
     delete_test_user_and_group()
-    session = Session()
-    s3_client = session.client('s3')
+    session = Session(region_name='us-east-1')
+    s3_client = session.client('s3', region_name='us-east-1')
     test_user_1 = open(os.path.join(os.path.dirname(__file__), 'test_user_1.yml')).read()
     s3_client.create_bucket(Bucket='test')
     s3_client.put_object(Bucket='test', Key='test.yml', Body=test_user_1)
@@ -173,7 +168,7 @@ def test_execute_plan_to_update_existing_user():
     assert updated_user[0].gid == 1
     assert updated_user[0].gecos == '\"test user gecos update\"'
     assert updated_user[0].shell == '/bin/false'
-    assert updated_user[0].public_keys[0].raw == text_type(PUBLIC_KEYS[1]['raw'])
+    assert updated_user[0].public_keys[0].raw == PUBLIC_KEYS[1]['raw']
     assert updated_user[0].sudoers_entry == 'ALL=(ALL:ALL) ALL'
     delete_test_user_and_group()
 
@@ -201,8 +196,8 @@ def test_create_and_execute_plan_to_create_new_user_with_sudo_all():
     assert plan[0]['proposed_user'].gecos == '\"test user gecos\"'
     assert plan[0]['proposed_user'].shell == '/bin/false'
     assert plan[0]['proposed_user'].sudoers_entry == 'ALL=(ALL)\tNOPASSWD:ALL'
-    assert type(plan[0]['proposed_user'].public_keys[0].raw) == text_type
-    assert plan[0]['proposed_user'].public_keys[0].raw == text_type(PUBLIC_KEYS[0]['raw'])
+    assert type(plan[0]['proposed_user'].public_keys[0].raw) == str
+    assert plan[0]['proposed_user'].public_keys[0].raw == PUBLIC_KEYS[0]['raw']
     execute_plan(plan=plan)
     current_users = Users.from_passwd()
     created_user = current_users.describe_users(users_filter=dict(name='testuserx1234'))
@@ -247,8 +242,8 @@ def test_create_and_execute_plan_to_create_new_user():
     assert plan[0]['proposed_user'].gid == 59999
     assert plan[0]['proposed_user'].gecos == '\"test user gecos\"'
     assert plan[0]['proposed_user'].shell == '/bin/false'
-    assert type(plan[0]['proposed_user'].public_keys[0].raw) == text_type
-    assert plan[0]['proposed_user'].public_keys[0].raw == text_type(PUBLIC_KEYS[0]['raw'])
+    assert type(plan[0]['proposed_user'].public_keys[0].raw) == str
+    assert plan[0]['proposed_user'].public_keys[0].raw == PUBLIC_KEYS[0]['raw']
     execute_plan(plan=plan)
 
     current_users = Users.from_passwd()
@@ -336,8 +331,8 @@ def test_execute_plan_to_update_existing_user_with_multiple_keys():
     execute_plan(plan=plan)
     updated_users = Users.from_passwd()
     updated_user = updated_users.describe_users(users_filter=dict(name='testuserx1234'))
-    assert updated_user[0].public_keys[0].raw == text_type(PUBLIC_KEYS[0]['raw'])
-    assert updated_user[0].public_keys[1].raw == text_type(PUBLIC_KEYS[1]['raw'])
+    assert updated_user[0].public_keys[0].raw == PUBLIC_KEYS[0]['raw']
+    assert updated_user[0].public_keys[1].raw == PUBLIC_KEYS[1]['raw']
     # Replace both keys
     current_users = Users.from_passwd()
     provided_users_3 = Users()
@@ -348,8 +343,8 @@ def test_execute_plan_to_update_existing_user_with_multiple_keys():
     execute_plan(plan=plan)
     updated_users = Users.from_passwd()
     updated_user = updated_users.describe_users(users_filter=dict(name='testuserx1234'))
-    assert updated_user[0].public_keys[0].raw == text_type(PUBLIC_KEYS[2]['raw'])
-    assert updated_user[0].public_keys[1].raw == text_type(PUBLIC_KEYS[3]['raw'])
+    assert updated_user[0].public_keys[0].raw == PUBLIC_KEYS[2]['raw']
+    assert updated_user[0].public_keys[1].raw == PUBLIC_KEYS[3]['raw']
     # Replace one key
     current_users = Users.from_passwd()
     provided_users_4 = Users()
@@ -361,8 +356,8 @@ def test_execute_plan_to_update_existing_user_with_multiple_keys():
     execute_plan(plan=plan)
     updated_users = Users.from_passwd()
     updated_user = updated_users.describe_users(users_filter=dict(name='testuserx1234'))
-    assert updated_user[0].public_keys[0].raw == text_type(PUBLIC_KEYS[1]['raw'])
-    assert updated_user[0].public_keys[1].raw == text_type(PUBLIC_KEYS[3]['raw'])
+    assert updated_user[0].public_keys[0].raw == PUBLIC_KEYS[1]['raw']
+    assert updated_user[0].public_keys[1].raw == PUBLIC_KEYS[3]['raw']
     delete_test_user_and_group()
 
 

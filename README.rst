@@ -4,73 +4,74 @@
 .. image:: https://github.com/jonhadfield/creds/actions/workflows/ci.yml/badge.svg
      :target: https://github.com/jonhadfield/creds/actions/workflows/ci.yml
      :alt: CI
+.. image:: https://img.shields.io/pypi/v/creds.svg
+     :target: https://pypi.org/project/creds/
+     :alt: PyPI
+.. image:: https://img.shields.io/pypi/pyversions/creds.svg
+     :target: https://pypi.org/project/creds/
+     :alt: Python versions
 
 
-Creds
+creds
 =====
 
-Creds is a library that simplifies the management of user accounts and
-their credentials on Linux, FreeBSD and OpenBSD.
+**Declarative user account and SSH key management for Linux, FreeBSD, and OpenBSD.**
 
-Instead of issuing commands to create, update and delete users and their
-ssh keys, supply Creds with details of the users you want and it will
-take care of the implementation.
+Describe the users you want (YAML, JSON, or Python dicts)—including UIDs, shells,
+home directories, sudoers entries, and ``authorized_keys``—and creds computes and
+applies the diff against the live system.
 
-The supported inputs are currently YAML, JSON or python dictionaries.
+Requires **Python 3.10+**.
 
-User vs System accounts
------------------------
+What it does
+------------
 
-| Linux has a default range of user ids to provide to system and user
-  accounts, found in /etc/login.defs.
-| Creds will attempt to read this file to determine which accounts are
-  in scope for management and, if unavailable, will default to:
+* Read existing users from ``/etc/passwd`` (within the safe UID range)
+* Load a desired state from YAML/JSON/dicts
+* Build a plan of add / update / delete operations
+* Optionally purge accounts that are not defined
+* Protect named accounts from change
+* Manage SSH public keys and sudoers entries alongside the account
 
-    | UID\_MIN = 1000 # User accounts will have an id of 1000 or more
-    | UID\_MAX = 60000 # User accounts will not have an id higher than
-      60000
+Install
+-------
 
-Example Usage
--------------
+::
 
-Read a list of users from users.yml and create them (if missing) or
-update (if existing):
+    pip install creds
+
+Quick start
+-----------
 
 ::
 
     from creds.users import Users
-    from creds.plan import (create_plan, execute_plan)
+    from creds.plan import create_plan, execute_plan
 
-    existing_users = Users.from_passwd()  # Get a list of existing users and their keys
-    proposed_users = Users.from_yaml('users.yml')  # Read the proposed list of users and their keys
+    existing = Users.from_passwd()
+    proposed = Users.from_yaml('users.yml')
 
-    # Generate a list of operations to transition from current to existing
-    plan = create_plan(existing_users=existing_users, proposed_users=proposed_users)
-    execute_plan(plan=plan)  # Execute the plan
+    plan = create_plan(existing_users=existing, proposed_users=proposed)
+    execute_plan(plan=plan)
 
-Deleting users
+Purge undefined users (except protected ones)::
 
+    plan = create_plan(
+        existing_users=existing,
+        proposed_users=proposed,
+        purge_undefined=True,
+        protected_users=['ubuntu', 'admin'],
+    )
 
-If your input defines all of the user accounts you want to exist, you
-can choose to purge any that are undefined by adding a parameter to
-create\_plan:
+User vs system accounts
+-----------------------
 
-::
+On Linux, creds reads ``UID_MIN`` / ``UID_MAX`` from ``/etc/login.defs``.
+If that file is missing, it defaults to ``1000``–``60000`` so system accounts
+stay out of scope.
 
-    plan = create_plan(existing_users=existing_users, proposed_users=proposed_users,
-                       purge_undefined=True)
+Documentation
+-------------
 
-Protecting users
-
-
-If there are users you want to protect from change, e.g. you want to
-make sure that certain users are not deleted or updated under any
-circumstances, then you can supply a list of usernames for Creds to
-ignore:
-
-::
-
-    plan = create_plan(existing_users=existing_users, proposed_users=proposed_users,
-                       purge_undefined=True, protected_users=['rod', 'jane', 'freddy'])
-
-
+* API docs: https://creds.readthedocs.io/
+* Source: https://github.com/jonhadfield/creds

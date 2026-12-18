@@ -1,17 +1,9 @@
-# -*- coding: utf-8 -*-
 """This module contains the classes for User (a user's details) and Users (a collection of User instances)."""
-from __future__ import unicode_literals
 
-import io
 import json
 import os
 import shlex
-import sys
-
-if sys.version_info[:2] >= (3, 8):
-    from collections.abc import MutableSequence
-else:
-    from collections import MutableSequence
+from collections.abc import MutableSequence
 
 from creds.constants import (SUPPORTED_PLATFORMS, UID_MAX, UID_MIN,
                              LINUX_CMD_USERADD, LINUX_CMD_USERDEL, LINUX_CMD_USERMOD,
@@ -19,10 +11,9 @@ from creds.constants import (SUPPORTED_PLATFORMS, UID_MAX, UID_MIN,
 from creds.ssh import PublicKey
 from creds.ssh import read_authorized_keys
 from creds.utils import (get_platform, sudo_check, read_sudoers, get_sudoers_entry, get_missing_commands)
-from external.six import text_type
 
 
-class User(object):
+class User:
     """Representation of a user and their related credentials."""
 
     def __init__(self, name=None, passwd=None, uid=None, gid=None, gecos=None,
@@ -59,10 +50,10 @@ class User(object):
         """
         if not self._gecos:
             return None
-        if self._gecos.startswith(text_type('\'')) and self._gecos.endswith(text_type('\'')):
+        if self._gecos.startswith("'") and self._gecos.endswith("'"):
             self._gecos = '\"{0}\"'.format(self._gecos[1:-1])
             return self._gecos
-        elif self._gecos.startswith(text_type('\"')) and self._gecos.endswith(text_type('\"')):
+        elif self._gecos.startswith('\"') and self._gecos.endswith('\"'):
             return self._gecos
         else:
             return '\"{0}\"'.format(self._gecos)
@@ -166,7 +157,7 @@ class Users(MutableSequence):
                 '\nTo install, run:\n$ pip install PyYAML\nor visit'
                 ' http://pyyaml.org/wiki/PyYAML for instructions.')
 
-        with io.open(file_path, encoding=text_type('utf-8')) as stream:
+        with open(file_path, encoding='utf-8') as stream:
             users_yaml = yaml.safe_load(stream)
             if isinstance(users_yaml, dict):
                 return cls.construct_user_list(raw_users=users_yaml.get('users'))
@@ -176,7 +167,7 @@ class Users(MutableSequence):
     @classmethod
     def from_json(cls, file_path=None):
         """Create collection from a JSON file."""
-        with io.open(file_path, encoding=text_type('utf-8')) as stream:
+        with open(file_path, encoding='utf-8') as stream:
             try:
                 users_json = json.load(stream)
             except ValueError:
@@ -196,13 +187,13 @@ class Users(MutableSequence):
         sudoers_entries = read_sudoers()
         for pwd_entry in passwd_list:
             if uid_min <= pwd_entry.pw_uid <= uid_max:
-                user = User(name=text_type(pwd_entry.pw_name),
-                            passwd=text_type(pwd_entry.pw_passwd),
+                user = User(name=str(pwd_entry.pw_name),
+                            passwd=str(pwd_entry.pw_passwd),
                             uid=pwd_entry.pw_uid,
                             gid=pwd_entry.pw_gid,
-                            gecos=text_type(pwd_entry.pw_gecos),
-                            home_dir=text_type(pwd_entry.pw_dir),
-                            shell=text_type(pwd_entry.pw_shell),
+                            gecos=str(pwd_entry.pw_gecos),
+                            home_dir=str(pwd_entry.pw_dir),
+                            shell=str(pwd_entry.pw_shell),
                             public_keys=read_authorized_keys(username=pwd_entry.pw_name),
                             sudoers_entry=get_sudoers_entry(username=pwd_entry.pw_name,
                                                             sudoers_entries=sudoers_entries))
@@ -238,12 +229,12 @@ class Users(MutableSequence):
 
     def export(self, file_path=None, export_format=None):
         """ Write the users to a file. """
-        with io.open(file_path, mode='w', encoding="utf-8") as export_file:
+        with open(file_path, mode='w', encoding='utf-8') as export_file:
             if export_format == 'yaml':
                 import yaml
                 yaml.safe_dump(self.to_dict(), export_file, default_flow_style=False)
             elif export_format == 'json':
-                export_file.write(text_type(json.dumps(self.to_dict(), ensure_ascii=False)))
+                export_file.write(json.dumps(self.to_dict(), ensure_ascii=False))
             return True
 
 

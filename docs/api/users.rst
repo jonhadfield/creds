@@ -1,11 +1,15 @@
 .. _users:
 
-===========
 creds.users
 ===========
 
+Classes and helpers for representing users and generating account commands.
+
 .. currentmodule:: creds.users
+
 .. autosummary::
+   :nosignatures:
+
    Users
    User
    generate_add_user_command
@@ -14,8 +18,8 @@ creds.users
    get_user_by_uid
    compare_user
 
-|
+----
 
 .. automodule:: creds.users
    :members:
-   :undoc-members:
+   :show-inheritance:

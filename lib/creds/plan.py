@@ -1,13 +1,10 @@
-# -*- coding: utf-8 -*-
 """Functions to generate a list of steps to transition from the current state to the desired state."""
-from __future__ import (unicode_literals, print_function)
 
 from creds import constants
 from creds.ssh import write_authorized_keys
 from creds.users import (generate_add_user_command, generate_modify_user_command,
                          generate_delete_user_command, compare_user, get_user_by_uid)
 from creds.utils import execute_command, write_sudoers_entry, remove_sudoers_entry
-from external.six import iteritems
 
 
 def create_plan(existing_users=None, proposed_users=None, purge_undefined=None, protected_users=None,
@@ -93,7 +90,7 @@ def execute_plan(plan=None):
             result = task['user_comparison'].get('result')
             # Don't modify user if only keys have changed
             action_count = 0
-            for k, _ in iteritems(result):
+            for k in result:
                 if '_action' in k:
                     action_count += 1
             command_output = None

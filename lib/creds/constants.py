@@ -1,16 +1,7 @@
-# -*- coding: utf-8 -*-
 """Functions to define and discover OS constants."""
-from __future__ import (unicode_literals, print_function)
 
-import io
 import os
-
-try:
-    from shutil import which
-except ImportError:  # Python 2.7
-    from distutils.spawn import find_executable as which
-
-from external.six import (text_type, PY2, PY3)
+from shutil import which
 
 SUPPORTED_PLATFORMS = ['Linux', 'FreeBSD', 'OpenBSD']
 
@@ -40,16 +31,13 @@ def login_defs():
     uid_max = None
     login_defs_path = '/etc/login.defs'
     if os.path.exists(login_defs_path):
-        with io.open(text_type(login_defs_path), encoding=text_type('utf-8')) as log_defs_file:
+        with open(login_defs_path, encoding='utf-8') as log_defs_file:
             login_data = log_defs_file.readlines()
         for line in login_data:
-            if PY3:  # pragma: no cover
-                line = str(line)
-            if PY2:  # pragma: no cover
-                line = line.encode(text_type('utf8'))
-            if line[:7] == text_type('UID_MIN'):
+            line = str(line)
+            if line[:7] == 'UID_MIN':
                 uid_min = int(line.split()[1].strip())
-            if line[:7] == text_type('UID_MAX'):
+            if line[:7] == 'UID_MAX':
                 uid_max = int(line.split()[1].strip())
     if not uid_min:  # pragma: no cover
         uid_min = DEFAULT_UID_MIN

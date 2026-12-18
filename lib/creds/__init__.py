@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """
 This package contains all of the modules utilised by the creds library.
 
@@ -15,10 +14,8 @@ users: Functions  to managing users and classes...
 utils: Common helper functions.
 """
 
-from __future__ import (unicode_literals, print_function)
-
 __title__ = 'creds'
-__version__ = '1.0.17'
+__version__ = '1.0.18'
 __author__ = 'Jon Hadfield'
 __license__ = 'MIT'
 __copyright__ = 'Copyright 2016-2026 Jon Hadfield'

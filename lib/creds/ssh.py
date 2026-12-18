@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
 """A class to represent a users' keys and functions to manage them."""
-from __future__ import (unicode_literals, print_function)
 
 import os
 import shlex
@@ -8,11 +6,9 @@ import shlex
 from creds.constants import RANDOM_FILE_EXT_LENGTH
 from creds.utils import base64decode, base64encode
 from creds.utils import execute_command, random_string, sudo_check
-from external.six import text_type
 
 
-class PublicKey(object):
-
+class PublicKey:
     """Representation of a public key."""
 
     def __init__(self, raw=None, b64encoded=None):
@@ -35,9 +31,8 @@ class PublicKey(object):
             str: base64 encoding of the public key
         """
         if self._b64encoded:
-            return text_type(self._b64encoded).strip("\r\n")
-        else:
-            return base64encode(self.raw)
+            return str(self._b64encoded).strip("\r\n")
+        return base64encode(self.raw)
 
     @property
     def raw(self):
@@ -47,9 +42,8 @@ class PublicKey(object):
             str: raw key
         """
         if self._raw:
-            return text_type(self._raw).strip("\r\n")
-        else:
-            return text_type(base64decode(self._b64encoded)).strip("\r\n")
+            return str(self._raw).strip("\r\n")
+        return str(base64decode(self._b64encoded)).strip("\r\n")
 
     def __str__(self):
         return self.__repr__()
@@ -65,7 +59,7 @@ def _authorized_keys_path(username):
 def _public_key_raw_set(keys):
     if not keys:
         return set()
-    return set(text_type(key.raw).strip("\r\n") for key in keys)
+    return set(str(key.raw).strip("\r\n") for key in keys)
 
 
 def _copy_authorized_keys(username):
@@ -153,7 +147,7 @@ def write_authorized_keys(user=None, expected_keys=None):
         execute_command(shlex.split(str('{0} mkdir -p {1}'.format(sudo_check(), authorized_keys_dir))))
     for key in user.public_keys:
         authorized_keys.append('{0}\n'.format(key.raw))
-    with open(tmp_authorized_keys_path, mode=text_type('w+')) as keys_file:
+    with open(tmp_authorized_keys_path, mode='w+') as keys_file:
         keys_file.writelines(authorized_keys)
     execute_command(
         shlex.split(str('{0} cp {1} {2}'.format(sudo_check(), tmp_authorized_keys_path, authorized_keys_path))))

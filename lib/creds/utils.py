@@ -1,7 +1,4 @@
-# -*- coding: utf-8 -*-
 """This module contains common helper functions."""
-
-from __future__ import unicode_literals
 
 import base64
 import os
@@ -13,7 +10,6 @@ import subprocess
 
 from creds.constants import (CMD_SUDO, RANDOM_FILE_EXT_LENGTH, LINUX_CMD_GROUP_ADD, LINUX_CMD_GROUP_DEL,
                              LINUX_CMD_USERADD, LINUX_CMD_USERDEL, LINUX_CMD_USERMOD, FREEBSD_CMD_PW, LINUX_CMD_VISUDO)
-from external.six import (PY2, PY3, text_type)
 
 
 def sudo_check():
@@ -68,13 +64,10 @@ def random_string(length=None):
 
 def base64encode(_input=None):
     """Return base64 encoded representation of a string."""
-    if PY2:  # pragma: no cover
-        return base64.b64encode(_input)
-    elif PY3:  # pragma: no cover
-        if isinstance(_input, bytes):
-            return base64.b64encode(_input).decode('UTF-8')
-        elif isinstance(_input, str):
-            return base64.b64encode(bytearray(_input, encoding='UTF-8')).decode('UTF-8')
+    if isinstance(_input, bytes):
+        return base64.b64encode(_input).decode('UTF-8')
+    if isinstance(_input, str):
+        return base64.b64encode(_input.encode('UTF-8')).decode('UTF-8')
 
 
 def base64decode(_input=None):
@@ -82,13 +75,10 @@ def base64decode(_input=None):
     missing_padding = 4 - len(_input) % 4
     if missing_padding:
         _input += '=' * missing_padding
-    if PY2:  # pragma: no cover
-        return base64.decodestring(_input)
-    elif PY3:  # pragma: no cover
-        if isinstance(_input, bytes):
-            return base64.b64decode(_input).decode('UTF-8')
-        elif isinstance(_input, str):
-            return base64.b64decode(bytearray(_input, encoding='UTF-8')).decode('UTF-8')
+    if isinstance(_input, bytes):
+        return base64.b64decode(_input).decode('UTF-8')
+    if isinstance(_input, str):
+        return base64.b64decode(_input.encode('UTF-8')).decode('UTF-8')
 
 
 def read_sudoers():
@@ -97,7 +87,7 @@ def read_sudoers():
     args:
         username (str): username.
 
-    returns:`r
+    returns:
         str: sudoers entry for the specified user.
     """
     sudoers_path = '/etc/sudoers'
@@ -135,7 +125,7 @@ def write_sudoers_entry(username=None, sudoers_entry=None):
         shlex.split(str('{0} cp {1} {2}'.format(sudo_check(), sudoers_path, tmp_sudoers_path))))
     execute_command(
         shlex.split(str('{0} chmod 777 {1}'.format(sudo_check(), tmp_sudoers_path))))
-    with open(tmp_sudoers_path, mode=text_type('r')) as tmp_sudoers_file:
+    with open(tmp_sudoers_path, mode='r') as tmp_sudoers_file:
         sudoers_entries = tmp_sudoers_file.readlines()
     sudoers_output = list()
     for entry in sudoers_entries:
@@ -144,7 +134,7 @@ def write_sudoers_entry(username=None, sudoers_entry=None):
     if sudoers_entry:
         sudoers_output.append('{0} {1}'.format(username, sudoers_entry))
         sudoers_output.append('\n')
-    with open(tmp_sudoers_path, mode=text_type('w+')) as tmp_sudoers_file:
+    with open(tmp_sudoers_path, mode='w+') as tmp_sudoers_file:
         tmp_sudoers_file.writelines(sudoers_output)
     sudoers_check_result = execute_command(
         shlex.split(str('{0} {1} -cf {2}'.format(sudo_check(), LINUX_CMD_VISUDO, tmp_sudoers_path))))
@@ -173,13 +163,13 @@ def remove_sudoers_entry(username=None):
         shlex.split(str('{0} cp {1} {2}'.format(sudo_check(), sudoers_path, tmp_sudoers_path))))
     execute_command(
         shlex.split(str('{0} chmod 777 {1}'.format(sudo_check(), tmp_sudoers_path))))
-    with open(tmp_sudoers_path, mode=text_type('r')) as tmp_sudoers_file:
+    with open(tmp_sudoers_path, mode='r') as tmp_sudoers_file:
         sudoers_entries = tmp_sudoers_file.readlines()
     sudoers_output = list()
     for entry in sudoers_entries:
         if not entry.startswith(username):
             sudoers_output.append(entry)
-    with open(tmp_sudoers_path, mode=text_type('w+')) as tmp_sudoers_file:
+    with open(tmp_sudoers_path, mode='w+') as tmp_sudoers_file:
         tmp_sudoers_file.writelines(sudoers_output)
     execute_command(
         shlex.split(str('{0} cp {1} {2}'.format(sudo_check(), tmp_sudoers_path, sudoers_path))))
@@ -195,7 +185,7 @@ def get_sudoers_entry(username=None, sudoers_entries=None):
         username (str): username.
         sudoers_entries (list): list of lines from the sudoers file.
 
-    returns:`r
+    returns:
         str: sudoers entry for the specified user.
     """
     for entry in sudoers_entries:

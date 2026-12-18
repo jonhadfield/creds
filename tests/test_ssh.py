@@ -1,7 +1,3 @@
-# -*- coding: utf-8 -*-
-
-from __future__ import (absolute_import, unicode_literals, print_function)
-
 import pytest
 from creds.ssh import PublicKey, write_authorized_keys
 from creds.users import User

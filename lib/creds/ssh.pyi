@@ -1,26 +1,21 @@
-# -*- coding: utf-8 -*-
-from __future__ import (unicode_literals, print_function)
-
-from typing import AnyStr, Optional, List
+from typing import List, Optional
 
 from creds.users import User
 
 
-class PublicKey(object):
-    def __init__(self, raw: Optional[AnyStr], b64encoded: Optional[AnyStr]) -> None:
+class PublicKey:
+    def __init__(self, raw: Optional[str], b64encoded: Optional[str]) -> None:
         self._raw = raw
         self._b64encoded = b64encoded
 
     @property
-    def b64encoded(self) -> Optional[AnyStr]: pass
+    def b64encoded(self) -> Optional[str]: ...
 
     @property
-    def raw(self) -> Optional[AnyStr]: pass
+    def raw(self) -> Optional[str]: ...
 
 
-# TODO: Keep temporary copy so we can check for race condition.
-
-def read_authorized_keys(username: str) -> List: pass
+def read_authorized_keys(username: str) -> List: ...
 
 
-def write_authorized_keys(user: User) -> List: pass
+def write_authorized_keys(user: User, expected_keys: Optional[List] = None) -> List: ...

@@ -5,6 +5,16 @@ Change Log
 This lists the changes made with each release.
 
 
+`1.0.18`_ (2026-12-18)
+----------------------
+
+* Drop Python 2.7 support; require Python 3.10+.
+* Remove vendored ``six`` and related compatibility shims.
+* Remove ``ci/py27`` frozen pins and the Docker-based 2.7 CI job.
+* Refresh README, packaging classifiers/keywords, and GitHub repository metadata.
+* Modernize Read the Docs with the Furo theme, guides, and ``.readthedocs.yaml``.
+
+
 `1.0.17`_ (2026-12-17)
 ----------------------
 

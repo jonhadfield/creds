@@ -1,8 +1,11 @@
 version: 2
 updates:
-  # Python 3 CI deps at repo root. EOL Python 2.7 pins live under
-  # ci/py27/ and are intentionally not scanned here.
   - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
