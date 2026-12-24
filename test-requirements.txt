@@ -3,5 +3,5 @@ pytest-cov>=7.1.0
 PyYAML
 boto>=2.49.0
 boto3>=1.34.0
-botocore>=1.34.0
+botocore>=1.45.5
 moto>=5.2.7
